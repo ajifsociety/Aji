@@ -1,11 +1,12 @@
 """PDF & Excel exports."""
 import io
+import os
 from fastapi import APIRouter, Depends, HTTPException, Response, Query
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
+from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, Image
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill
 
@@ -13,6 +14,8 @@ from core import db, clean, get_current_user, require_roles
 
 router = APIRouter(prefix="/api", tags=["exports"])
 staff = require_roles("admin", "teacher")
+
+LOGO_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), "assets", "logo.png")
 
 PRIMARY = colors.HexColor("#1a6b45")
 LIGHT = colors.HexColor("#e6f3ec")
@@ -42,6 +45,14 @@ def _table_style():
 
 
 def _header(story, styles, school, title):
+    if os.path.exists(LOGO_PATH):
+        try:
+            logo = Image(LOGO_PATH, width=18 * mm, height=18 * mm)
+            logo.hAlign = "CENTER"
+            story.append(logo)
+            story.append(Spacer(1, 4))
+        except Exception:
+            pass
     story.append(Paragraph(school["school_name"], styles["SchoolName"]))
     story.append(Paragraph(school.get("school_address", ""), styles["SchoolAddr"]))
     story.append(Spacer(1, 4))
