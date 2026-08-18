@@ -1,0 +1,78 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+    margin: 0;
+    font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, .font-display {
+    font-family: 'Outfit', sans-serif;
+}
+
+@layer base {
+    :root {
+        --background: 220 14% 96%;
+        --foreground: 222 47% 11%;
+        --card: 0 0% 100%;
+        --card-foreground: 222 47% 11%;
+        --popover: 0 0% 100%;
+        --popover-foreground: 222 47% 11%;
+        --primary: 153 60% 25%;
+        --primary-foreground: 0 0% 100%;
+        --secondary: 217 60% 35%;
+        --secondary-foreground: 0 0% 100%;
+        --muted: 210 20% 90%;
+        --muted-foreground: 215 16% 47%;
+        --accent: 153 60% 95%;
+        --accent-foreground: 153 60% 25%;
+        --destructive: 0 84% 60%;
+        --destructive-foreground: 0 0% 100%;
+        --border: 214 32% 91%;
+        --input: 214 32% 91%;
+        --ring: 153 60% 25%;
+        --chart-1: 153 60% 30%;
+        --chart-2: 217 60% 45%;
+        --chart-3: 43 74% 55%;
+        --chart-4: 0 72% 55%;
+        --chart-5: 262 52% 55%;
+        --radius: 0.75rem;
+    }
+    .dark {
+        --background: 222 47% 11%;
+        --foreground: 210 40% 98%;
+        --card: 222 47% 13%;
+        --card-foreground: 210 40% 98%;
+        --popover: 222 47% 13%;
+        --popover-foreground: 210 40% 98%;
+        --primary: 153 60% 45%;
+        --primary-foreground: 0 0% 100%;
+        --secondary: 217 60% 55%;
+        --secondary-foreground: 0 0% 100%;
+        --muted: 217 32% 17%;
+        --muted-foreground: 215 20% 65%;
+        --accent: 217 32% 17%;
+        --accent-foreground: 210 40% 98%;
+        --destructive: 0 62% 45%;
+        --destructive-foreground: 0 0% 98%;
+        --border: 217 32% 20%;
+        --input: 217 32% 20%;
+        --ring: 153 60% 45%;
+    }
+}
+
+@layer base {
+    * {
+        @apply border-border;
+    }
+    body {
+        @apply bg-background text-foreground;
+    }
+}
+
+.scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+.scrollbar-thin::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 3px; }

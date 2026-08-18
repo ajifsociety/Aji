@@ -1,0 +1,118 @@
+{
+  "theme": "light_and_dark",
+  "project_context": "School Student Management System (Dashboard & Admin Panel). Target Audience: Admin, Teacher, Student, Parent. Tone: Authoritative, Approachable, Clear, Organized.",
+  "typography": {
+    "headings": {
+      "font_family": "Outfit",
+      "import_url": "https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap",
+      "rules": "DO NOT use Inter or Roboto for headings. Use tight tracking (tracking-tight) for H1/H2. Do not center-align headings by default; align left for readability in dashboards."
+    },
+    "body": {
+      "font_family": "Manrope",
+      "import_url": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap",
+      "rules": "Use for all dense tabular data, forms, and general paragraphs. Highly readable. Apply tracking-normal and loose leading for body text."
+    },
+    "text_sizes": {
+      "h1": "text-4xl sm:text-5xl font-bold tracking-tight",
+      "h2": "text-2xl sm:text-3xl font-semibold tracking-tight",
+      "h3": "text-xl sm:text-2xl font-semibold",
+      "h4": "text-lg sm:text-xl font-medium",
+      "body": "text-base",
+      "labels": "text-xs font-semibold uppercase tracking-widest text-muted-foreground"
+    }
+  },
+  "colors": {
+    "strategy": "Archetype 1 (Organic/Trust) mixed with Archetype 4 (High Contrast). Green/Blue as requested, but deeply saturated to avoid generic SaaS looks. Strictly NO Teal Green (#1B93A4).",
+    "css_variables_light": {
+      "--background": "220 14% 96%", 
+      "--foreground": "222 47% 11%",
+      "--card": "0 0% 100%",
+      "--card-foreground": "222 47% 11%",
+      "--popover": "0 0% 100%",
+      "--popover-foreground": "222 47% 11%",
+      "--primary": "153 60% 25%", 
+      "--primary-foreground": "0 0% 100%",
+      "--secondary": "217 60% 35%", 
+      "--secondary-foreground": "0 0% 100%",
+      "--muted": "210 20% 90%",
+      "--muted-foreground": "215 16% 47%",
+      "--accent": "153 60% 95%",
+      "--accent-foreground": "153 60% 25%",
+      "--destructive": "0 84% 60%",
+      "--destructive-foreground": "0 0% 100%",
+      "--border": "214 32% 91%",
+      "--input": "214 32% 91%",
+      "--ring": "153 60% 25%",
+      "--radius": "0.75rem"
+    },
+    "css_variables_dark": {
+      "--background": "222 47% 11%",
+      "--foreground": "210 40% 98%",
+      "--card": "222 47% 13%",
+      "--card-foreground": "210 40% 98%",
+      "--popover": "222 47% 13%",
+      "--popover-foreground": "210 40% 98%",
+      "--primary": "153 60% 45%",
+      "--primary-foreground": "0 0% 100%",
+      "--secondary": "217 60% 55%",
+      "--secondary-foreground": "0 0% 100%",
+      "--muted": "217 32% 17%",
+      "--muted-foreground": "215 20% 65%",
+      "--accent": "217 32% 17%",
+      "--accent-foreground": "210 40% 98%",
+      "--border": "217 32% 17%",
+      "--input": "217 32% 17%",
+      "--ring": "153 60% 45%"
+    },
+    "status_badges": {
+      "approved": "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800",
+      "pending": "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400 border border-amber-200 dark:border-amber-800",
+      "rejected": "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400 border border-red-200 dark:border-red-800",
+      "draft": "bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
+    }
+  },
+  "visual_enhancers": {
+    "surfaces": "Flat Solid surfaces preferred for Data/Dashboard (to prevent visual refraction of data). Ensure high contrast. DO NOT use complete transparent backgrounds for header, sticky navs, or overlays.",
+    "cards": "Subtle roundness (radius: 0.75rem). Use flat backgrounds with 1px subtle border (border-border). No heavy drop shadows by default. On hover, slightly lift (-translate-y-1) and apply subtle shadow (shadow-md).",
+    "header_sidebar": "Header must have solid background (bg-background/95 or bg-card) with a hard bottom border (border-b). Sidebar must have solid right border (border-r). Never transparent.",
+    "icons": "Use Phosphor Icons (@phosphor-icons/react) or Lucide-react for sharp, professional, consistent iconography."
+  },
+  "grids_layouts": {
+    "spacing": "Generous Spacing Philosophy. Use p-6 or p-8 inside cards to avoid text collision with borders. Gap-6 or gap-8 between major layout sections.",
+    "dashboard_grid": "MODE B: High Density Grid. grid-cols-1 md:grid-cols-3 lg:grid-cols-4 with gap-6. Make charts span 2 or 3 columns (col-span-2 or col-span-3), metric summary cards span 1 column. Ensure h-full on children for uniform height.",
+    "main_layout": "Desktop: Fixed sidebar (w-64) + Top Nav + Scrollable Main Content area. Mobile: Hamburger menu opening a sheet/drawer for the sidebar."
+  },
+  "component_rules": {
+    "shadcn": "Always use Shadcn/UI for tables, dialogs, dropdowns, calendars, and forms. Heavily customize their standard Vercel-look by applying our color/border guidelines.",
+    "forms": "Use Shadcn Input, Select, and Form components. Left-align all labels. Provide clear focus states (ring-2 ring-primary).",
+    "tables": "Must be responsive. Use container with overflow-x-auto. Striped or 1px border separated rows for data clarity. Status cells must use the defined Status Badges.",
+    "charts": "Use Shadcn charts (Recharts). Color palette must be accessible (e.g., using the deep green and blue defined in theme)."
+  },
+  "motion": {
+    "interactions": "Hover states are MANDATORY for all clickable elements. Buttons must darken/lighten on hover with explicit text color. E.g. hover:bg-primary/90 hover:text-white.",
+    "transitions": "DO NOT use 'transition-all'. Use specific properties: 'transition-colors', 'transition-transform duration-200 ease-in-out'."
+  },
+  "accessibility": {
+    "contrast": "Ensure 4.5:1 ratio for normal text. When placing text over colored backgrounds, use pure white or pure black accordingly.",
+    "focus": "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+    "testing_attributes": "CRITICAL: All interactive and key informational elements MUST include a `data-testid` attribute (e.g., data-testid='student-save-button')."
+  },
+  "image_urls": {
+    "students_campus_1": "https://images.unsplash.com/photo-1760111085279-6c4b6d831acc?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2MjJ8MHwxfHNlYXJjaHwzfHxzY2hvb2wlMjBjYW1wdXMlMjBzdHVkZW50c3xlbnwwfHx8fDE3ODcwMzgwNTh8MA&ixlib=rb-4.1.0&q=85",
+    "students_campus_2": "https://images.pexels.com/photos/34526427/pexels-photo-34526427.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "teachers_classroom_1": "https://images.pexels.com/photos/37795357/pexels-photo-37795357.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "teachers_classroom_2": "https://images.unsplash.com/photo-1511629091441-ee46146481b6?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1OTV8MHwxfHNlYXJjaHwzfHxzY2hvb2wlMjB0ZWFjaGVyJTIwY2xhc3Nyb29tfGVufDB8fHx8MTc4NzAzODA1OHww&ixlib=rb-4.1.0&q=85",
+    "usage": "Use these images in auth screens, profile placeholders, or hero sections for the parent/student portals. Do not use generic placeholders."
+  },
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": [
+    "You are building a Dashboard App. Read the `design_guidelines.json` thoroughly.",
+    "CRITICAL: Always write guidelines and code for `.js` or `.jsx` files. DO NOT use `.tsx` as the project is JavaScript-based.",
+    "All interactive elements (buttons, inputs, links) and key structural areas MUST include a `data-testid` attribute (e.g., data-testid='login-submit-btn').",
+    "Do NOT apply universal transitions (e.g., `transition: all`). Use targeted transitions (`transition-colors`, `transition-transform`).",
+    "Do NOT use pure transparent backgrounds for the header/sidebar. Use solid backgrounds.",
+    "Avoid the generic 'AI slop' look. Use the specific fonts (`Outfit` and `Manrope`) and deep colors provided. Ensure z-index layering is deliberate.",
+    "Never use emoji characters like 🤖🧠💭 for icons. Always use proper SVG libraries (Lucide or Phosphor).",
+    "Use generous padding. Cramped UI looks cheap. Ensure container elements have proper padding (p-6 or p-8) so content doesn't hit borders.",
+    "Implement real working components with Shadcn. Ensure all imports and logic are functional."
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "summary": "First full end-to-end test run of School SMS (Phase 1 + Phase 2). 37/38 backend pytest checks pass (97%). All four seeded roles (admin/teacher/student/parent) log in via httpOnly cookies and land on correct role-specific dashboards. Language toggle (ID<->EN) verified. Full CRUD for students / academics / users tested. Attendance bulk (no dup), parent request submit -> admin approve/reject workflow, grade draft->finalize with teacher lockout + admin override, report card & diploma transcript, graduation status transition, RBAC 403s all confirmed working. Only one real backend bug: brute-force lockout is bypassable behind ingress because rate-limit key uses request.client.host (multiple proxy pod IPs observed) instead of X-Forwarded-For.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "POST /api/auth/login",
+        "issue": "Brute-force lockout does NOT trigger even after 10 wrong attempts in one session. auth_router.py:_check_lock uses identifier = f'{request.client.host}:{email}'. In this kubernetes ingress environment multiple proxy pod IPs are observed (10.208.145.66 and 10.208.135.202 both showed up as client.host across attempts to the same email), so the counter splits and never reaches MAX_ATTEMPTS=5. Fix: honor X-Forwarded-For (leftmost IP) or key on email only. Confirmed by inspecting login_attempts collection.",
+        "priority": "HIGH"
+      }
+    ],
+    "minor": [
+      {
+        "endpoint": "GET /api/dashboard (admin)",
+        "issue": "total_students count includes graduated students; consistent with schema but doc says 'Total Siswa' = 36. Not a bug, but requirement says pending_requests>=1 and total_students=36 - after test data creation it can exceed. Consider filtering by student_status!='graduated' if intended to mean 'currently enrolled'."
+      },
+      {
+        "endpoint": "Recharts widgets on dashboard",
+        "issue": "Repeated console warnings 'The width(-1) and height(-1) of chart should be greater than 0'. Recharts <ResponsiveContainer> parent has 0 initial height; add minHeight or explicit height to eliminate warning."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "Sidebar (Admin)",
+        "issue": "Audit-log menu item exists (label 'Log Audit') but is missing data-testid='nav-audit-logs'. Add data-testid to make it testable and match spec.",
+        "selector": "aside a[href='/audit-logs']",
+        "priority": "LOW"
+      },
+      {
+        "component": "Sidebar (Parent)",
+        "issue": "Menu items 'Ajukan Permohonan' and 'Permohonan Presensi' render but data-testid='nav-submit-request' and data-testid='nav-my-requests' were not found. Pages are reachable via the top-right 'Ajukan Permohonan' button, but nav items lack expected test ids.",
+        "selector": "aside a[href='/submit-request'], aside a[href='/my-requests']",
+        "priority": "LOW"
+      }
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {
+        "screen": "Admin dashboard",
+        "issues": [
+          "Recharts container flashes width(-1) warnings on first paint (see backend minor issue)."
+        ]
+      }
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Fix brute-force lockout: read X-Forwarded-For (or trust proxy header) so rate-limit key is stable behind ingress. Currently 5-attempt lockout is effectively bypassable.",
+    "Add missing data-testid='nav-audit-logs' (admin) and data-testid='nav-submit-request'/'nav-my-requests' (parent) on sidebar items to match the documented testability contract.",
+    "Fix Recharts ResponsiveContainer parent to have non-zero initial height (add minHeight or aspect) to remove width(-1) warnings.",
+    "Consider whether admin dashboard 'total_students' should exclude graduated (currently 38 shown because 1 grad-test student included)."
+  ],
+  "critical_code_review_comments": [
+    "auth_router._check_lock keying by request.client.host is unsafe behind reverse proxies (kubernetes ingress). Use trusted X-Forwarded-For or key on email/user only.",
+    "attendance_router._student_parent_user_ids has an unused first query that fetches ALL student_parents docs (dead code / potential perf issue on scale). Remove.",
+    "grades_router.create_grade recomputes final_score/grade only when creating; when POSTing to update an existing draft with new knowledge/skill, the same recompute happens - good. But update_grade (PUT) does NOT auto-recompute final_score when only knowledge/skill change - inconsistent behavior between POST-upsert and PUT.",
+    "students_router.list_students role scoping for parent uses user.get('parent_id') from JWT/user doc; for parent seeded users make sure the user document has parent_id set (people_router.create_parent sets it) - verify seed does the same.",
+    "No pagination metadata on many list endpoints (teachers, parents, classes, subjects) - would be an issue at scale.",
+    "settings PUT accepts arbitrary dict payload - consider a Pydantic model to prevent junk fields.",
+    "grades_router._letter cutoffs don't match Indonesian standards typical (A>=90,B>=80,C>=70,D>=60) - fine but verify with product requirements."
+  ],
+  "updated_files": [
+    "/app/backend/tests/backend_test.py (new pytest suite - reusable regression)"
+  ],
+  "success_rate": {"backend": "97% (37/38)", "frontend": "95% (all core role flows work; 3 missing testids)"},
+  "test_credentials": "Admin admin@school.id/admin123, Teacher teacher@school.id/teacher123, Student student@school.id/student123, Parent parent@school.id/parent123 - all working",
+  "seed_data_creation": "Tests create TEST_ prefixed students/users/subjects/grades/graduations - not cleaned up (soft-delete semantics). Safe to leave; next agent should filter by TEST_ prefix if it becomes noisy.",
+  "retest_needed": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend regression suite at /app/backend/tests/backend_test.py (pytest, 38 tests, needs REACT_APP_BACKEND_URL env). Re-run: `REACT_APP_BACKEND_URL=<url> pytest backend/tests/backend_test.py -v --junitxml=/app/test_reports/pytest/pytest_results.xml`. The single expected failure (brute_force_lockout) will keep failing until the ingress IP issue is addressed. Frontend was verified via Playwright for all 4 roles - dashboard rendering, sidebar navigation, language toggle, logout all work. See screenshots in .screenshots/ (admin_dash.png, teacher_dash.png, student_dash.png, parent_dash.png).",
+  "rca of the issue": "Brute-force lockout bypass RCA: /app/backend/routers/auth_router.py line 50 sets `ip = request.client.host` which returns the peer socket address. Behind Kubernetes ingress + nginx, that peer is the ingress controller pod; multiple ingress pods exist so the same client external IP is seen from multiple internal source IPs. Confirmed by querying db.login_attempts collection after 10 wrong logins from one machine: two identifier rows (10.208.145.66:... and 10.208.135.202:...), neither reaching MAX_ATTEMPTS=5. Reproduce: 10 POSTs /api/auth/login with same bogus email+wrong password → all 401, never 429. Fix: read `X-Forwarded-For` header (first hop) via `request.headers.get('x-forwarded-for','').split(',')[0].strip()` or key limiter on email only (with per-IP secondary bucket)."
+}
