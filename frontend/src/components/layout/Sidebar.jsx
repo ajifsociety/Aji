@@ -15,8 +15,8 @@ export default function Sidebar({ onNavigate }) {
   return (
     <div className="flex h-full flex-col bg-card border-r border-border">
       <div className="flex items-center gap-3 px-6 h-16 border-b border-border shrink-0">
-        <div className="h-9 w-9 rounded-lg bg-primary flex items-center justify-center">
-          <GraduationCap className="h-5 w-5 text-primary-foreground" />
+        <div className="h-9 w-9 rounded-lg overflow-hidden flex items-center justify-center">
+          <img src="/logo.png" alt="tasB" className="h-9 w-9 object-contain" />
         </div>
         <div>
           <p className="font-display font-bold text-base leading-tight">{t("app_name")}</p>

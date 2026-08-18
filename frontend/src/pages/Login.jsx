@@ -44,8 +44,8 @@ export default function Login() {
       {/* Left brand panel */}
       <div className="hidden lg:flex flex-col justify-between p-12 bg-primary text-primary-foreground relative overflow-hidden">
         <div className="relative z-10 flex items-center gap-3">
-          <div className="h-11 w-11 rounded-xl bg-white/15 flex items-center justify-center">
-            <GraduationCap className="h-6 w-6" />
+          <div className="h-11 w-11 rounded-xl bg-white flex items-center justify-center overflow-hidden">
+            <img src="/logo.png" alt="tasB" className="h-9 w-9 object-contain" />
           </div>
           <div>
             <p className="font-display font-bold text-xl">tasB</p>
@@ -73,8 +73,8 @@ export default function Login() {
         <div className="w-full max-w-md">
           <div className="flex items-center justify-between mb-8 lg:hidden">
             <div className="flex items-center gap-2">
-              <div className="h-9 w-9 rounded-lg bg-primary flex items-center justify-center">
-                <GraduationCap className="h-5 w-5 text-primary-foreground" />
+              <div className="h-9 w-9 rounded-lg flex items-center justify-center overflow-hidden">
+                <img src="/logo.png" alt="tasB" className="h-9 w-9 object-contain" />
               </div>
               <span className="font-display font-bold text-lg">tasB</span>
             </div>
