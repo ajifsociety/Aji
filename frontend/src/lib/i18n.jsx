@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useCallback } from "react";
 
 const DICT = {
   en: {
-    app_name: "EduManage", app_sub: "Student Management System",
+    app_name: "tasB", app_sub: "Student Management System",
     login: "Log in", logout: "Log out", email: "Email", password: "Password",
     signing_in: "Signing in...", welcome_back: "Welcome back", login_subtitle: "Sign in to your school portal",
     dashboard: "Dashboard", students: "Students", teachers: "Teachers", parents: "Parents",
@@ -30,7 +30,7 @@ const DICT = {
     from_class: "From Class", to_class: "To Class", doc_type: "Document Type",
   },
   id: {
-    app_name: "EduManage", app_sub: "Sistem Manajemen Siswa",
+    app_name: "tasB", app_sub: "Sistem Manajemen Siswa",
     login: "Masuk", logout: "Keluar", email: "Email", password: "Kata Sandi",
     signing_in: "Sedang masuk...", welcome_back: "Selamat Datang", login_subtitle: "Masuk ke portal sekolah Anda",
     dashboard: "Dasbor", students: "Siswa", teachers: "Guru", parents: "Orang Tua",

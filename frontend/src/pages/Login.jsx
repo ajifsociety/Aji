@@ -48,7 +48,7 @@ export default function Login() {
             <GraduationCap className="h-6 w-6" />
           </div>
           <div>
-            <p className="font-display font-bold text-xl">EduManage</p>
+            <p className="font-display font-bold text-xl">tasB</p>
             <p className="text-sm text-white/70">School Student Management</p>
           </div>
         </div>
@@ -76,7 +76,7 @@ export default function Login() {
               <div className="h-9 w-9 rounded-lg bg-primary flex items-center justify-center">
                 <GraduationCap className="h-5 w-5 text-primary-foreground" />
               </div>
-              <span className="font-display font-bold text-lg">EduManage</span>
+              <span className="font-display font-bold text-lg">tasB</span>
             </div>
           </div>
 

@@ -49,7 +49,7 @@ export default function Sidebar({ onNavigate }) {
         })}
       </nav>
       <div className="p-4 border-t border-border">
-        <p className="text-[11px] text-muted-foreground text-center">EduManage · v1.0</p>
+        <p className="text-[11px] text-muted-foreground text-center">tasB · v1.0</p>
       </div>
     </div>
   );
