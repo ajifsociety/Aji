@@ -1,0 +1,46 @@
+{
+  "summary": "Iteration 2 focused on the 4 newly-added features (student Documents, class Promotion, PDF/Excel exports, Attendance Trends) plus light regression. Wrote a new pytest suite /app/backend/tests/test_new_features.py with 22 tests -- ALL 22 PASSED against the external REACT_APP_BACKEND_URL. Frontend Playwright verified: (a) admin uploads/downloads/deletes documents via UI (row count 1->2->1 confirmed), (b) student role sees Documents tab as read-only (no file-input, no type-select) and does NOT see nav-promotion or nav-attendance-trends in the sidebar, (c) Attendance Trends page renders daily/weekly/monthly tabs with charts and a class filter, (d) Students Export downloaded students.xlsx (2-byte prefix PK\\x03\\x04), (e) Report Card + Diploma 'Download PDF' buttons open PDFs via window.open using same-origin cookie, (f) Promotion page renders promo-from/promo-to/promo-run and grad-class-select/grad-run testids. Backend RBAC confirmed for docs (teacher/student 403 on upload), for promotion (teacher 403), for trends (student 403), for excel export (student 403). Promotion moves class_id and preserves history (old history 'completed', new 'active'). Graduate action flips student_status to 'graduated' and creates a graduation record. Non-blocking recharts 'width(-1)' warnings from iteration 1 still present.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/attendance/trends", "issue": "Endpoint accepts arbitrary large `days` param with no upper bound; a malicious client could request days=100000 and materialize a huge daily list in memory. Consider clamping (e.g., min(days,365))."},
+      {"endpoint": "POST /api/promotion", "issue": "Promotion iterates students and does DB updates sequentially inside a Python loop. For 40+ students that's ~80 sequential Mongo calls; acceptable for MVP but a bulk_write / gather would be far faster. Also, no db transaction so a mid-loop failure leaves half-promoted state."},
+      {"endpoint": "GET /api/students/export/excel", "issue": "Reads up to 5000 students into memory then serializes to xlsx synchronously in the request thread — will block the event loop for large datasets."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Attendance Trends", "issues": ["Recharts still emits 'width(-1) and height(-1) of chart should be greater than 0' warnings on first paint - carried over from iteration 1."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_new_features.py",
+    "/app/test_reports/pytest/new_features.xml"
+  ],
+  "action_items": [
+    "(Optional) Clamp `days` param on GET /api/attendance/trends and add pagination/limits to /api/students/export/excel.",
+    "(Optional) Wrap /api/promotion loop in a single bulk operation and consider a session/transaction so partial failures don't leave inconsistent state.",
+    "Still-open from iter 1: X-Forwarded-For for brute-force lockout, recharts container minHeight to remove width(-1) warnings, add data-testid='nav-audit-logs', 'nav-submit-request', 'nav-my-requests' to sidebar items."
+  ],
+  "critical_code_review_comments": [
+    "documents_router.upload_document reads the whole file into memory (await file.read()) before size check - a client can send >5MB and still consume RAM before the 400 is returned. Prefer streaming with a running size counter.",
+    "documents_router.delete_document does NOT verify the doc exists before update_one; a bogus doc_id returns 200 with no effect. Should 404 if not found.",
+    "exports_router.report_card_pdf/diploma_pdf issue N+1 db.subjects.find_one per grade row - fine at MVP scale but should batch-fetch subjects for real classes.",
+    "exports_router.diploma_pdf: media_type is 'application/pdf' but the Content-Disposition uses `attachment;` so browsers will always download instead of preview. Frontend uses window.open which will trigger a download prompt rather than opening a viewer tab - product decision, flag for confirmation.",
+    "students_router.promote_class does not validate that to_class_id != from_class_id (can promote into the same class, no-op with history churn).",
+    "students_router.promote_class 'graduate' branch inserts graduations without checking existing graduated status - guarded by `existing` check, good, but the same is not done for 'promote' branch (a re-run duplicates active history rows).",
+    "attendance_router.attendance_trends builds weekly key with ISO week but the year part uses isocalendar year which differs from calendar year around Jan 1 - can look odd on charts. Minor."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_new_features.py (new — 22 tests)"
+  ],
+  "success_rate": {"backend": "100% (22/22 new-feature tests)", "frontend": "100% (all 4 new-feature UI flows verified for admin + RBAC verified for student)"},
+  "test_credentials": "Admin admin@school.id/admin123, Teacher teacher@school.id/teacher123, Student student@school.id/student123, Parent parent@school.id/parent123 - all still valid",
+  "seed_data_creation": "Tests create TEST_ prefixed classes (TEST_From_*, TEST_To_*, TEST_Grad_*) and TEST_ prefixed students+diplomas. Also uploaded 1 test PNG document to a real seed student then deleted it. Some TEST_ classes appear on admin dashboard 'Students by Class' chart (visible in screenshot) — safe to leave, or main agent can wipe TEST_ prefixed docs.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Run backend regression: `REACT_APP_BACKEND_URL=<url> pytest /app/backend/tests/test_new_features.py /app/backend/tests/backend_test.py -v --junitxml=/app/test_reports/pytest/results.xml`. The single expected failure in backend_test.py::TestAuth::test_brute_force_lockout remains (documented in iter 1). All new-feature endpoints pass. Frontend was verified end-to-end for admin doc upload+delete, student read-only doc view, attendance trends tabs+charts, students excel download, report-card PDF, diploma PDF (via existing seed diploma), promotion + graduate testids present. Non-admin RBAC (student) verified to hide upload UI + promotion/trends nav items.",
+  "rca of the issue": "N/A - no blocking issues in this iteration."
+}

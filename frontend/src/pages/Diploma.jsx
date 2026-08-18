@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Plus, Printer } from "lucide-react";
-import api, { apiError } from "@/lib/api";
+import { Plus, Printer, Download } from "lucide-react";
+import api, { API, apiError } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/context/AuthContext";
 import PageHeader from "@/components/common/PageHeader";
@@ -55,7 +55,8 @@ export default function Diploma() {
       {transcript && (
         <Card className="max-w-4xl mx-auto print:shadow-none print:border-0">
           <CardContent className="p-8">
-            <div className="flex justify-end mb-4 print:hidden">
+            <div className="flex justify-end gap-2 mb-4 print:hidden">
+              <Button size="sm" variant="outline" onClick={() => window.open(`${API}/diplomas/${transcript.student.id}/transcript/pdf`, "_blank")} className="gap-2" data-testid="diploma-pdf"><Download className="h-4 w-4" />{t("download_pdf")}</Button>
               <Button size="sm" onClick={() => window.print()} className="gap-2"><Printer className="h-4 w-4" />{t("print")}</Button>
             </div>
             <div className="text-center border-b-2 border-primary pb-4 mb-6">

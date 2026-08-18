@@ -83,6 +83,64 @@ async def bulk_attendance(payload: dict, request: Request, user=Depends(staff)):
     return {"saved": saved}
 
 
+# ---------------- Attendance trends ----------------
+@router.get("/attendance/trends")
+async def attendance_trends(user=Depends(require_roles("admin", "teacher")),
+                            class_id: str = "", days: int = 30):
+    from datetime import datetime, timezone, timedelta
+    days = max(1, min(days, 365))
+    STATUSES = ["Present", "Permission", "Sick", "Absent", "Dispensation"]
+    q = {"deleted_at": None}
+    if class_id:
+        q["class_id"] = class_id
+    today = datetime.now(timezone.utc).date()
+    start = today - timedelta(days=days - 1)
+    q["date"] = {"$gte": start.isoformat(), "$lte": today.isoformat()}
+    records = await db.attendance.find(q).to_list(20000)
+
+    # daily
+    daily_map = {}
+    for r in records:
+        d = daily_map.setdefault(r["date"], {s: 0 for s in STATUSES})
+        if r["status"] in d:
+            d[r["status"]] += 1
+    daily = []
+    cur = start
+    while cur <= today:
+        iso = cur.isoformat()
+        row = {"date": iso}
+        row.update(daily_map.get(iso, {s: 0 for s in STATUSES}))
+        daily.append(row)
+        cur += timedelta(days=1)
+
+    # weekly (ISO week)
+    weekly_map = {}
+    for r in records:
+        try:
+            dt = datetime.fromisoformat(r["date"]).date()
+        except Exception:
+            continue
+        y, w, _ = dt.isocalendar()
+        key = f"{y}-W{w:02d}"
+        wk = weekly_map.setdefault(key, {s: 0 for s in STATUSES})
+        if r["status"] in wk:
+            wk[r["status"]] += 1
+    weekly = [{"week": k, **v} for k, v in sorted(weekly_map.items())]
+
+    # monthly
+    monthly_map = {}
+    for r in records:
+        key = r["date"][:7]
+        mo = monthly_map.setdefault(key, {s: 0 for s in STATUSES})
+        if r["status"] in mo:
+            mo[r["status"]] += 1
+    monthly = [{"month": k, **v} for k, v in sorted(monthly_map.items())]
+
+    totals = {s: sum(x[s] for x in daily) for s in STATUSES}
+    return {"daily": daily, "weekly": weekly, "monthly": monthly, "totals": totals, "statuses": STATUSES}
+
+
+
 # ---------------- Attendance requests (parent) ----------------
 @router.get("/attendance/requests")
 async def list_requests(user=Depends(get_current_user), status: str = ""):

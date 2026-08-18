@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { Printer } from "lucide-react";
-import api from "@/lib/api";
+import { Printer, Download } from "lucide-react";
+import api, { API } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import PageHeader from "@/components/common/PageHeader";
 import { Card, CardContent } from "@/components/ui/card";
@@ -35,7 +35,10 @@ export default function ReportCard({ selfMode = false }) {
     <div>
       <div className="print:hidden">
         <PageHeader title={t("report_card")} subtitle="Rapor Siswa"
-          actions={data && <Button onClick={() => window.print()} className="gap-2" data-testid="print-report"><Printer className="h-4 w-4" />{t("print")}</Button>} />
+          actions={data && <div className="flex gap-2">
+            <Button variant="outline" onClick={() => window.open(`${API}/report-card/${studentId}/pdf`, "_blank")} className="gap-2" data-testid="report-pdf"><Download className="h-4 w-4" />{t("download_pdf")}</Button>
+            <Button onClick={() => window.print()} className="gap-2" data-testid="print-report"><Printer className="h-4 w-4" />{t("print")}</Button>
+          </div>} />
         {!selfMode && (
           <Card className="p-4 mb-4 max-w-md">
             <Select value={studentId} onValueChange={loadCard}>

@@ -15,7 +15,10 @@ from routers.people_router import router as people_router
 from routers.attendance_router import router as attendance_router
 from routers.grades_router import router as grades_router
 from routers.dashboard_router import router as dashboard_router
+from routers.documents_router import router as documents_router
+from routers.exports_router import router as exports_router
 from seed import seed_all
+from storage import init_storage
 
 logging.basicConfig(level=logging.INFO,
                     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
@@ -35,7 +38,7 @@ async def health():
 
 
 for r in [auth_router, academics_router, students_router, people_router,
-          attendance_router, grades_router, dashboard_router]:
+          attendance_router, grades_router, dashboard_router, documents_router, exports_router]:
     app.include_router(r)
 
 app.add_middleware(
@@ -71,6 +74,11 @@ async def startup():
     await db.attendance.create_index([("student_id", 1), ("date", 1)])
     await db.login_attempts.create_index("identifier")
     await seed_admin()
+    try:
+        init_storage()
+        logger.info("Object storage initialized")
+    except Exception as e:
+        logger.error("Storage init failed: %s", e)
     try:
         await seed_all()
         logger.info("Seed data ready")

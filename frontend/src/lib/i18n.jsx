@@ -23,6 +23,11 @@ const DICT = {
     delete_success: "Deleted successfully", print: "Print", download_pdf: "Download PDF",
     finalize: "Finalize", draft: "Draft", finalized: "Finalized", record_attendance: "Record Attendance",
     mark_all_read: "Mark all read", welcome: "Welcome",
+    promotion: "Promotion", attendance_trends: "Attendance Trends", documents: "Documents",
+    upload: "Upload", download: "Download", export_excel: "Export Excel",
+    weekly: "Weekly", monthly: "Monthly", daily: "Daily", run: "Run",
+    promote: "Promote to next grade", graduate: "Graduate class",
+    from_class: "From Class", to_class: "To Class", doc_type: "Document Type",
   },
   id: {
     app_name: "EduManage", app_sub: "Sistem Manajemen Siswa",
@@ -46,6 +51,11 @@ const DICT = {
     delete_success: "Berhasil dihapus", print: "Cetak", download_pdf: "Unduh PDF",
     finalize: "Finalisasi", draft: "Draf", finalized: "Final", record_attendance: "Catat Presensi",
     mark_all_read: "Tandai sudah dibaca", welcome: "Selamat datang",
+    promotion: "Kenaikan Kelas", attendance_trends: "Tren Presensi", documents: "Dokumen",
+    upload: "Unggah", download: "Unduh", export_excel: "Ekspor Excel",
+    weekly: "Mingguan", monthly: "Bulanan", daily: "Harian", run: "Jalankan",
+    promote: "Naikkan ke kelas berikutnya", graduate: "Luluskan kelas",
+    from_class: "Dari Kelas", to_class: "Ke Kelas", doc_type: "Jenis Dokumen",
   },
 };
 

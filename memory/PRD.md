@@ -35,3 +35,10 @@ Testing agent iteration_1: backend 37/38 (brute-force since fixed -> now passing
 - P1: Student transfers UI (backend endpoints exist); student promotion (bulk next-class) UI.
 - P2: WhatsApp/email notification channel; attendance charts (weekly/monthly trends); parent multi-child request selector polish; pagination on all list endpoints.
 - P2: update_grade PUT auto-recompute final_score parity; settings Pydantic model.
+
+## Update (2026-08-18) — Feature batch 2 (all tested 100%)
+- **Document Uploads**: Emergent object storage (backend/storage.py). Admin uploads student docs (Birth Certificate, KIP/PIP, Medical, Transfer Letter, etc.) via Documents tab in student profile; validate type (pdf/jpg/png/webp) + 5MB; all roles view/download, admin delete. Endpoints: POST/GET /api/students/{id}/documents, GET /api/documents/{id}/download, DELETE /api/documents/{id}.
+- **Student Promotion**: POST /api/promotion (admin) — bulk move active students from one class to another (promote) or mark graduated (graduate); closes old class-history (completed) and opens new (active); preserves all history. UI: Promotion page with promote/graduate tabs + confirm dialogs.
+- **PDF & Excel**: reportlab report-card PDF (/api/report-card/{id}/pdf) & diploma transcript PDF (/api/diplomas/{id}/transcript/pdf); openpyxl student list Excel (/api/students/export/excel with filters). Download buttons on Report Card, Diploma, and Students pages.
+- **Attendance Trends**: GET /api/attendance/trends (daily/weekly/monthly aggregation, optional class filter, days clamped 1-365). UI: AttendanceTrends page with area/bar charts + stat totals, admin & teacher nav.
+- Hardening: days clamp on trends, 404 on missing document delete, promotion rejects same source/target class.

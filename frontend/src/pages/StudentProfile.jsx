@@ -1,8 +1,12 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
-import api from "@/lib/api";
+import { ArrowLeft, Upload, Download, Trash2, FileText } from "lucide-react";
+import { toast } from "sonner";
+import api, { API, apiError } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
+import { useAuth } from "@/context/AuthContext";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import PageHeader from "@/components/common/PageHeader";
 import StatusBadge from "@/components/common/StatusBadge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,11 +25,44 @@ export default function StudentProfile({ selfMode = false }) {
   const { id: paramId } = useParams();
   const navigate = useNavigate();
   const { t } = useI18n();
+  const { user } = useAuth();
   const [id, setId] = useState(paramId || null);
   const [student, setStudent] = useState(null);
   const [history, setHistory] = useState([]);
   const [attendance, setAttendance] = useState([]);
   const [grades, setGrades] = useState([]);
+  const [documents, setDocuments] = useState([]);
+  const [docTypes, setDocTypes] = useState([]);
+  const [docType, setDocType] = useState("Birth Certificate");
+  const [uploading, setUploading] = useState(false);
+  const fileRef = useRef(null);
+
+  const loadDocs = async (sid) => {
+    const { data } = await api.get(`/students/${sid}/documents`);
+    setDocuments(data);
+  };
+
+  const onUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file || !id) return;
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("doc_type", docType);
+    setUploading(true);
+    try {
+      await api.post(`/students/${id}/documents`, fd, { headers: { "Content-Type": "multipart/form-data" } });
+      toast.success("Document uploaded");
+      loadDocs(id);
+    } catch (err) { toast.error(apiError(err.response?.data?.detail)); }
+    finally { setUploading(false); if (fileRef.current) fileRef.current.value = ""; }
+  };
+
+  const deleteDoc = async (docId) => {
+    try { await api.delete(`/documents/${docId}`); toast.success("Deleted"); loadDocs(id); }
+    catch (err) { toast.error(apiError(err.response?.data?.detail)); }
+  };
+
+  const downloadDoc = (docId) => window.open(`${API}/documents/${docId}/download`, "_blank");
 
   useEffect(() => {
     (async () => {
@@ -41,6 +78,8 @@ export default function StudentProfile({ selfMode = false }) {
         api.get(`/students/${sid}/attendance`), api.get(`/students/${sid}/grades`),
       ]);
       setStudent(s.data); setHistory(h.data); setAttendance(a.data); setGrades(g.data);
+      loadDocs(sid).catch(() => {});
+      api.get("/document-types").then((r) => setDocTypes(r.data)).catch(() => {});
     })().catch(() => {});
   }, [paramId, selfMode]);
 
@@ -83,6 +122,7 @@ export default function StudentProfile({ selfMode = false }) {
               <TabsTrigger value="history">Class History</TabsTrigger>
               <TabsTrigger value="attendance">Attendance</TabsTrigger>
               <TabsTrigger value="grades">Grades</TabsTrigger>
+              <TabsTrigger value="documents" data-testid="tab-documents">{t("documents")}</TabsTrigger>
             </TabsList>
 
             <TabsContent value="detail">
@@ -147,6 +187,39 @@ export default function StudentProfile({ selfMode = false }) {
                   : grades.map((g) => <TableRow key={g.id}><TableCell>{g.subject_name}</TableCell><TableCell>{g.knowledge_score ?? "-"}</TableCell><TableCell>{g.skill_score ?? "-"}</TableCell><TableCell className="font-semibold">{g.final_score ?? "-"}</TableCell><TableCell>{g.grade || "-"}</TableCell><TableCell><StatusBadge value={g.status} /></TableCell></TableRow>)}
                 </TableBody>
               </Table></Card>
+            </TabsContent>
+
+            <TabsContent value="documents">
+              <Card><CardContent className="pt-6 space-y-4">
+                {user?.role === "admin" && (
+                  <div className="flex flex-wrap items-end gap-3 rounded-lg border border-dashed border-border p-4">
+                    <div className="space-y-1.5">
+                      <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{t("doc_type")}</span>
+                      <Select value={docType} onValueChange={setDocType}>
+                        <SelectTrigger className="w-56" data-testid="doc-type-select"><SelectValue /></SelectTrigger>
+                        <SelectContent>{docTypes.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}</SelectContent>
+                      </Select>
+                    </div>
+                    <Input ref={fileRef} type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" className="max-w-xs" data-testid="doc-file-input" onChange={onUpload} disabled={uploading} />
+                    <span className="text-xs text-muted-foreground">PDF/JPG/PNG · max 5MB</span>
+                  </div>
+                )}
+                {documents.length === 0 ? <p className="text-muted-foreground">{t("no_data")}</p> : (
+                  <div className="divide-y divide-border">
+                    {documents.map((d) => (
+                      <div key={d.id} className="flex items-center gap-3 py-3" data-testid={`doc-row-${d.id}`}>
+                        <div className="h-9 w-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0"><FileText className="h-4 w-4" /></div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium truncate">{d.original_filename}</p>
+                          <p className="text-xs text-muted-foreground">{d.doc_type} · {(d.size / 1024).toFixed(0)} KB</p>
+                        </div>
+                        <Button variant="ghost" size="icon" data-testid={`doc-download-${d.id}`} onClick={() => downloadDoc(d.id)}><Download className="h-4 w-4" /></Button>
+                        {user?.role === "admin" && <Button variant="ghost" size="icon" data-testid={`doc-delete-${d.id}`} onClick={() => deleteDoc(d.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent></Card>
             </TabsContent>
           </Tabs>
         </div>

@@ -1,8 +1,8 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { Plus, Search, Eye, Pencil, Trash2 } from "lucide-react";
-import api, { apiError } from "@/lib/api";
+import { Plus, Search, Eye, Pencil, Trash2, Download } from "lucide-react";
+import api, { API, apiError } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/context/AuthContext";
 import PageHeader from "@/components/common/PageHeader";
@@ -96,7 +96,15 @@ export default function Students() {
   return (
     <div>
       <PageHeader title={t("students")} subtitle={`${total} ${t("students").toLowerCase()}`}
-        actions={canWrite && <Button data-testid="students-add-btn" onClick={openAdd} className="gap-2"><Plus className="h-4 w-4" />{t("add")}</Button>} />
+        actions={<div className="flex gap-2">
+          {(user.role === "admin" || user.role === "teacher") && (
+            <Button variant="outline" className="gap-2" data-testid="students-export"
+              onClick={() => window.open(`${API}/students/export/excel?search=${encodeURIComponent(search)}&class_id=${fClass}&status=${fStatus}&gender=${fGender}`, "_blank")}>
+              <Download className="h-4 w-4" />{t("export_excel")}
+            </Button>
+          )}
+          {canWrite && <Button data-testid="students-add-btn" onClick={openAdd} className="gap-2"><Plus className="h-4 w-4" />{t("add")}</Button>}
+        </div>} />
 
       <div className="flex flex-wrap gap-3 mb-4">
         <div className="relative flex-1 min-w-[200px] max-w-sm">

@@ -17,6 +17,8 @@ import Semesters from "@/pages/Semesters";
 import Classes from "@/pages/Classes";
 import Subjects from "@/pages/Subjects";
 import Attendance from "@/pages/Attendance";
+import AttendanceTrends from "@/pages/AttendanceTrends";
+import Promotion from "@/pages/Promotion";
 import AttendanceRequests from "@/pages/AttendanceRequests";
 import SubmitRequest from "@/pages/SubmitRequest";
 import MyRequests from "@/pages/MyRequests";
@@ -59,6 +61,8 @@ function AppRoutes() {
         <Route path="/classes" element={<Classes />} />
         <Route path="/subjects" element={<Subjects />} />
         <Route path="/attendance" element={<Attendance />} />
+        <Route path="/attendance-trends" element={<AttendanceTrends />} />
+        <Route path="/promotion" element={<Promotion />} />
         <Route path="/attendance-requests" element={<AttendanceRequests />} />
         <Route path="/grades" element={<Grades />} />
         <Route path="/report-card" element={<ReportCard />} />

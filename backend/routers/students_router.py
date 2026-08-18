@@ -190,3 +190,52 @@ async def list_transfers(user=Depends(staff)):
         s = await db.students.find_one({"id": t.get("student_id")})
         t["student_name"] = s["full_name"] if s else None
     return [clean(d) for d in docs]
+
+
+
+# ---------------- Promotion (year-end) ----------------
+@router.post("/promotion")
+async def promote_class(payload: dict, request: Request, user=Depends(admin_only)):
+    from_class_id = payload.get("from_class_id")
+    to_class_id = payload.get("to_class_id")
+    academic_year_id = payload.get("academic_year_id")
+    action = payload.get("action", "promote")  # promote | graduate
+    if not from_class_id:
+        raise HTTPException(400, "from_class_id is required")
+    students = await db.students.find({"class_id": from_class_id, "deleted_at": None,
+                                       "student_status": "active"}).to_list(1000)
+    if not students:
+        raise HTTPException(400, "No active students in the selected class")
+    affected = 0
+    for s in students:
+        # close current active history
+        await db.student_class_history.update_many(
+            {"student_id": s["id"], "status": "active"},
+            {"$set": {"status": "completed", "end_date": now_iso()}})
+        if action == "graduate":
+            await db.students.update_one({"id": s["id"]},
+                                         {"$set": {"student_status": "graduated", "updated_at": now_iso()}})
+            existing = await db.graduations.find_one({"student_id": s["id"], "deleted_at": None})
+            if not existing:
+                grad = base_fields()
+                grad.update({"student_id": s["id"], "status": "Passed",
+                             "graduation_date": now_iso()[:10],
+                             "graduation_year": payload.get("graduation_year")})
+                await db.graduations.insert_one(grad)
+        else:
+            if not to_class_id:
+                raise HTTPException(400, "to_class_id is required for promotion")
+            if to_class_id == from_class_id:
+                raise HTTPException(400, "Target class must be different from the source class")
+            await db.students.update_one({"id": s["id"]},
+                                         {"$set": {"class_id": to_class_id,
+                                                   "academic_year_id": academic_year_id or s.get("academic_year_id"),
+                                                   "updated_at": now_iso()}})
+            await db.student_class_history.insert_one({
+                **base_fields(), "student_id": s["id"], "class_id": to_class_id,
+                "academic_year_id": academic_year_id or s.get("academic_year_id"),
+                "start_date": now_iso(), "status": "active"})
+        affected += 1
+    await log_audit(user, action, "promotion", from_class_id, None,
+                    {"to_class_id": to_class_id, "count": affected}, request)
+    return {"message": f"{action} completed", "affected": affected}
